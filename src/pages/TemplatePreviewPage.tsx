@@ -62,8 +62,11 @@ export function TemplatePreviewPage() {
           <TemplateCanvas template={template} />
         </div>
         <p className="mt-3 text-center text-xs text-brand-ink/50">
-          Vista previa a escala · tamaño real {template.canvas.width}×
-          {template.canvas.height} px (4×6&quot; @ 300 DPI)
+          {template.fold
+            ? 'Caballete plegable: se imprime en una hoja, se dobla por el centro y se para solo. '
+            : ''}
+          Tamaño real {template.canvas.width}×{template.canvas.height} px
+          (4×6&quot; @ 300 DPI)
         </p>
       </div>
     </div>
