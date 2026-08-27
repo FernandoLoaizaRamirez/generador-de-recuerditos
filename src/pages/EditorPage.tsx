@@ -11,6 +11,7 @@ import {
   saveProject,
 } from '../lib/db'
 import { EditorCanvas } from '../components/EditorCanvas'
+import { PrintPreviewCanvas } from '../components/PrintPreviewCanvas'
 import { SlotPanel } from '../components/editor/SlotPanel'
 import { TextPanel } from '../components/editor/TextPanel'
 
@@ -37,6 +38,7 @@ export function EditorPage() {
 
   const [loadError, setLoadError] = useState(false)
   const [showExport, setShowExport] = useState(false)
+  const [printView, setPrintView] = useState(false)
   const stageRef = useRef<Konva.Stage>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const pendingSlotRef = useRef<string | null>(null)
@@ -188,12 +190,53 @@ export function EditorPage() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="mx-auto w-full max-w-[460px] lg:mx-0">
-          <div className="overflow-hidden rounded-xl shadow-lg ring-1 ring-brand-gold-soft">
-            <EditorCanvas stageRef={stageRef} onRequestUpload={requestUpload} />
+          {/* Editar / ver como se imprime. El editor enseña las dos mitades al
+              derecho para poder encuadrar; el archivo lleva la de arriba
+              girada. Sin este botón, la única forma de comprobar que la hoja
+              sale bien era exportarla. */}
+          <div className="mb-2 flex gap-1 rounded-lg border border-brand-gold-soft bg-white p-1">
+            {(
+              [
+                { vista: false, label: '✏️ Editar' },
+                { vista: true, label: '🖨️ Ver como se imprime' },
+              ] as const
+            ).map((op) => (
+              <button
+                key={op.label}
+                type="button"
+                onClick={() => setPrintView(op.vista)}
+                aria-pressed={printView === op.vista}
+                className={`flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                  printView === op.vista
+                    ? 'bg-brand-pink-soft text-brand-ink'
+                    : 'text-brand-ink/60 hover:bg-brand-pink-soft/50'
+                }`}
+              >
+                {op.label}
+              </button>
+            ))}
+          </div>
+          <div className="relative overflow-hidden rounded-xl shadow-lg ring-1 ring-brand-gold-soft">
+            {/* El lienzo de edición no se desmonta al pasar a vista de
+                impresión: se esconde. De ese Stage sale la miniatura del
+                proyecto en cada autoguardado, y desmontarlo dejaba la lista de
+                «Mis proyectos» con la miniatura vieja. Va `invisible` y no
+                `hidden` porque un elemento sin caja mide 0 de ancho, y con 0
+                el lienzo no se dibuja. */}
+            <div className={printView ? 'invisible absolute inset-0' : ''}>
+              <EditorCanvas
+                stageRef={stageRef}
+                onRequestUpload={requestUpload}
+              />
+            </div>
+            {printView && (
+              <PrintPreviewCanvas project={project} template={template} />
+            )}
           </div>
           <p className="mt-2 text-center text-xs text-brand-ink/50">
-            Toca un hueco para subir una foto · arrastra para encuadrar · rueda
-            para acercar
+            {printView
+              ? 'Así sale el archivo: la mitad de arriba va girada 180° para que, al doblar la hoja por el centro, las dos caras queden derechas.'
+              : 'Toca un hueco para subir una foto · arrastra para encuadrar · rueda para acercar'}
           </p>
         </div>
 

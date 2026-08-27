@@ -10,6 +10,7 @@ import { resolveOverlay } from '../lib/overlay'
 import { CanvasImage } from './canvas/CanvasImage'
 import { EditablePhotoSlot } from './canvas/EditablePhotoSlot'
 import { EditorText } from './canvas/EditorText'
+import { FoldGuide } from './canvas/FoldGuide'
 
 interface Props {
   stageRef: React.RefObject<Konva.Stage | null>
@@ -49,6 +50,12 @@ export function EditorCanvas({ stageRef, onRequestUpload }: Props) {
   // El doblez (rotación 180° de la mitad superior) es SOLO para el archivo de
   // impresión (ver ExportStage): en el editor mostramos todo al derecho, tal
   // como se ve el caballete ya doblado, para encuadrar las fotos con comodidad.
+  //
+  // Eso, sin avisar, se lee como un fallo: al ver el archivo exportado con la
+  // mitad de arriba de cabeza parece que la app la giró por error. Por eso la
+  // guía del doblez —línea de puntos y rótulo sobre el lienzo— dice las dos
+  // cosas: por dónde se dobla y que arriba se imprime girado a propósito.
+  const foldY = template.fold?.atY
   const resolve = (l: OverlayLayer) => resolveOverlay(l, template.canvas)
   const underlays = (template.underlays ?? []).map(resolve)
   const overlays = template.overlays.map(resolve)
@@ -97,31 +104,39 @@ export function EditorCanvas({ stageRef, onRequestUpload }: Props) {
   }
 
   return (
-    <div ref={ref} className="w-full">
+    <div ref={ref} className="relative w-full">
       {scale > 0 && (
-        <Stage
-          ref={stageRef}
-          width={cw * scale}
-          height={ch * scale}
-          scaleX={scale}
-          scaleY={scale}
-          onMouseDown={deselect}
-          onTouchStart={deselect}
-        >
-          <Layer>
-            <CanvasImage
-              src={template.background}
-              x={0}
-              y={0}
-              width={cw}
-              height={ch}
+        <>
+          <Stage
+            ref={stageRef}
+            width={cw * scale}
+            height={ch * scale}
+            scaleX={scale}
+            scaleY={scale}
+            onMouseDown={deselect}
+            onTouchStart={deselect}
+          >
+            <Layer>
+              <CanvasImage
+                src={template.background}
+                x={0}
+                y={0}
+                width={cw}
+                height={ch}
+              />
+              {underlays.map(renderOverlay)}
+              {template.photoSlots.map(renderSlot)}
+              {overlays.map(renderOverlay)}
+              {template.textFields.map(renderText)}
+            </Layer>
+          </Stage>
+          {foldY != null && (
+            <FoldGuide
+              top={foldY * scale}
+              label="Aquí se dobla · lo de arriba se imprime girado"
             />
-            {underlays.map(renderOverlay)}
-            {template.photoSlots.map(renderSlot)}
-            {overlays.map(renderOverlay)}
-            {template.textFields.map(renderText)}
-          </Layer>
-        </Stage>
+          )}
+        </>
       )}
     </div>
   )

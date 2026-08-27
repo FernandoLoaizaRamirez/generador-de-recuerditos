@@ -12,6 +12,7 @@ import {
   type ExportImages,
 } from '../../lib/export'
 import { DPI } from '../../lib/print'
+import { missingContentWarnings } from '../../lib/slots'
 import { ExportStage } from '../ExportStage'
 
 interface Props {
@@ -101,6 +102,17 @@ export function ExportModal({ project, template, onClose }: Props) {
   const fullH = H + 2 * b
   const s = PREVIEW_W / fullW
 
+  // Medidas que anuncia CADA destino, calculadas aparte de `fullW`/`fullH`
+  // —que siguen al destino ya elegido—. Si no, la opción de imprenta cantaba
+  // «1200 × 1800 px» mientras estuviera marcada la de laboratorio: el número
+  // que sirve para decidir no puede depender de lo que ya está decidido.
+  const bleedW = W + 2 * template.canvas.bleedPx
+  const bleedH = H + 2 * template.canvas.bleedPx
+
+  // Huecos sin foto y campos sin escribir. No depende de las imágenes
+  // cargadas, así que sale al vuelo del proyecto que ya tenemos.
+  const missing = missingContentWarnings(project, template)
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
       <div className="max-h-[90vh] w-full max-w-3xl overflow-auto rounded-2xl bg-white p-5 shadow-xl">
@@ -187,7 +199,7 @@ export function ExportModal({ project, template, onClose }: Props) {
                     {
                       id: 'imprenta',
                       titulo: 'Imprenta — con sangrado',
-                      ayuda: `${fullW} × ${fullH} px, para recortar a 4×6 después`,
+                      ayuda: `${bleedW} × ${bleedH} px, para recortar a 4×6 después`,
                     },
                   ] as const
                 ).map((op) => (
@@ -225,6 +237,17 @@ export function ExportModal({ project, template, onClose }: Props) {
                   </label>
                 )}
               </div>
+
+              {missing.length > 0 && (
+                <div className="rounded-md border border-brand-gold-soft bg-brand-pink-soft/50 p-3 text-xs text-brand-ink/80">
+                  <p className="mb-1 font-medium">Se va a imprimir vacío:</p>
+                  <ul className="list-disc pl-4">
+                    {missing.map((m, i) => (
+                      <li key={i}>{m}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               {warnings.length > 0 && (
                 <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-800">
