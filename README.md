@@ -55,9 +55,26 @@ npm install
 npm run dev       # servidor de desarrollo
 npm run build     # type-check + build de producción a /dist
 npm run preview   # previsualizar el build
+npm test          # pruebas (una pasada); `npm run test:watch` para iterar
 npm run lint
 npm run format
 ```
+
+## Pruebas
+
+Vitest sobre la lógica que decide **qué se imprime**, que es donde un fallo no
+se ve hasta tener el papel en la mano:
+
+- `lib/fold` — el reparto por el doblez, incluido el borde exacto (y=900).
+- `lib/image` — encuadre `cover`/`contain`, límites de paneo y la foto girada.
+- `lib/slots` — el aviso de huecos y textos que saldrían vacíos.
+- `lib/project` — el proyecto nuevo: lettering escrito, marca desde el Perfil.
+- `templates/index` — invariantes del catálogo, para cada plantilla: hoja
+  vertical de 1200×1800, doblez en el centro, ningún hueco partido por el
+  doblez, ids sin repetir y el lettering del evento con su rol.
+
+Corren en CI antes de construir, así que una plantilla mal montada no llega a
+publicarse.
 
 ## Arquitectura
 
