@@ -86,6 +86,13 @@ export interface Box {
   rotation?: number
 }
 
+/**
+ * Cómo entra la foto en su hueco:
+ * - `cover`: llena el hueco y recorta lo que sobra (el encuadre de siempre).
+ * - `contain`: la foto entera cabe dentro, con papel a los lados.
+ */
+export type SlotFit = 'cover' | 'contain'
+
 /** Hueco donde el usuario coloca y encuadra una foto (recorte + zoom + paneo). */
 export interface PhotoSlot extends Box {
   id: string
@@ -99,7 +106,7 @@ export interface PhotoSlot extends Box {
   /** Marco vectorial dibujado por el editor cuando no hay `frameOverlay`. */
   frameStyle?: FrameStyle
   /** Ajuste inicial de la foto al entrar al hueco. */
-  defaultFit: 'cover' | 'contain'
+  defaultFit: SlotFit
 }
 
 /** Campo de texto editable de la plantilla. */

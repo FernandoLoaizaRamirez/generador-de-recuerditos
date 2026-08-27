@@ -8,6 +8,7 @@ export type {
   OverlayLayer,
   PhotoSlot,
   PositionedOverlay,
+  SlotFit,
   TemplateCategory,
   TemplateDef,
   TextAlign,

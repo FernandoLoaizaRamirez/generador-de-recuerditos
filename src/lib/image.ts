@@ -5,6 +5,7 @@
  * reducida ("preview") de la foto, mientras el Blob original se conserva en
  * IndexedDB para la exportación en alta resolución (Fase 3).
  */
+import type { SlotFit } from '../types'
 
 /** Genera un HTMLImageElement reducido (máx. `maxDim` px de lado) desde un Blob. */
 export async function blobToPreviewImage(
@@ -45,6 +46,30 @@ export function coverScale(
   return Math.max(slotW / imgW, slotH / imgH)
 }
 
+/** Escala base "contain": la foto ENTERA cabe en el hueco, con aire alrededor. */
+export function containScale(
+  slotW: number,
+  slotH: number,
+  imgW: number,
+  imgH: number,
+): number {
+  if (!imgW || !imgH) return 1
+  return Math.min(slotW / imgW, slotH / imgH)
+}
+
+/** Escala base según el ajuste del hueco. */
+export function fitScale(
+  fit: SlotFit | undefined,
+  slotW: number,
+  slotH: number,
+  imgW: number,
+  imgH: number,
+): number {
+  return fit === 'contain'
+    ? containScale(slotW, slotH, imgW, imgH)
+    : coverScale(slotW, slotH, imgW, imgH)
+}
+
 /**
  * Limita el paneo para que la foto siga cubriendo el hueco (sin bordes
  * vacíos). Devuelve el offset corregido en px.
@@ -69,11 +94,23 @@ export function slotImageLayout(
   H: number,
   imgW: number,
   imgH: number,
-  t: { scale: number; offsetX: number; offsetY: number; rotation: number },
+  t: {
+    scale: number
+    offsetX: number
+    offsetY: number
+    rotation: number
+    fit?: SlotFit
+  },
 ) {
   const rot = ((t.rotation % 360) + 360) % 360
   const swapped = rot === 90 || rot === 270
-  const base = coverScale(W, H, swapped ? imgH : imgW, swapped ? imgW : imgH)
+  const base = fitScale(
+    t.fit,
+    W,
+    H,
+    swapped ? imgH : imgW,
+    swapped ? imgW : imgH,
+  )
   const drawScale = base * t.scale
   const drawW = imgW * drawScale
   const drawH = imgH * drawScale

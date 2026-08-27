@@ -13,7 +13,7 @@ import type { ExportImages, ExportOverlay } from '../lib/export'
 import { fitFontSize, slotImageLayout } from '../lib/image'
 import { textStyleProps } from '../lib/textStyle'
 import { partitionByFold } from '../lib/fold'
-import { SlotFrame } from './canvas/frames'
+import { SLOT_PAPER, SlotFrame } from './canvas/frames'
 import { slotClip } from './canvas/clip'
 import { FoldGroup } from './canvas/FoldGroup'
 
@@ -74,7 +74,18 @@ export function ExportStage({
     return (
       <Group key={slot.id} x={slot.x} y={slot.y} rotation={slot.rotation ?? 0}>
         <Group clipFunc={slotClip(slot)}>
-          {img ? (
+          {/* El papel va debajo también con foto cuando entra completa: es lo
+              que se ve en las bandas que deja al no llenar el hueco. */}
+          {(!img || t.fit === 'contain') && (
+            <Rect
+              width={slot.width}
+              height={slot.height}
+              cornerRadius={cr}
+              fill={SLOT_PAPER}
+              listening={false}
+            />
+          )}
+          {img &&
             (() => {
               const g = slotImageLayout(
                 slot.width,
@@ -96,16 +107,7 @@ export function ExportStage({
                   listening={false}
                 />
               )
-            })()
-          ) : (
-            <Rect
-              width={slot.width}
-              height={slot.height}
-              cornerRadius={cr}
-              fill="#f4ece1"
-              listening={false}
-            />
-          )}
+            })()}
         </Group>
         <SlotFrame
           frameStyle={slot.frameStyle}

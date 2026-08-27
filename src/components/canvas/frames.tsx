@@ -1,6 +1,13 @@
 import { Rect } from 'react-konva'
 import type { FrameStyle } from '../../types'
 
+/**
+ * Papel del hueco. Se ve cuando no hay foto y cuando la foto entra completa
+ * (`fit: 'contain'`) y deja aire a los lados: sin él asomaría el fondo de la
+ * plantilla por dentro del marco, que se lee como un error de recorte.
+ */
+export const SLOT_PAPER = '#f4ece1'
+
 // Gradientes con banda de brillo central para un acabado metálico (no plano).
 const GOLD_STOPS = [
   0,

@@ -2,34 +2,16 @@ import { jsPDF } from 'jspdf'
 import type Konva from 'konva'
 import type { Project, TemplateDef } from '../types'
 import { getImageBlob } from './db'
-import { coverScale } from './image'
-import { resolveOverlay } from './overlay'
+import { fitScale } from './image'
+import { loadImage, prepareLayerImages, type LayerImages } from './layers'
 import { DPI, MIN_PHOTO_DPI } from './print'
+import { slotLabel } from './slots'
 
-/** Adorno ya cargado y posicionado, listo para dibujar. */
-export interface ExportOverlay {
-  img: HTMLImageElement
-  x: number
-  y: number
-  width: number
-  height: number
-}
+export type { ExportOverlay, LayerImages } from './layers'
 
-export interface ExportImages {
-  bg: HTMLImageElement
-  underlays: ExportOverlay[]
-  overlays: ExportOverlay[]
+export interface ExportImages extends LayerImages {
   /** Imágenes ORIGINALES (alta resolución) por hueco. */
   slotImages: Record<string, HTMLImageElement>
-}
-
-function loadImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new Image()
-    img.onload = () => resolve(img)
-    img.onerror = () => reject(new Error(`No se pudo cargar ${src}`))
-    img.src = src
-  })
 }
 
 /**
@@ -42,23 +24,7 @@ export async function prepareExportImages(
   template: TemplateDef,
 ): Promise<{ images: ExportImages; revoke: () => void }> {
   const urls: string[] = []
-  const loadLayers = (layers: TemplateDef['overlays']) =>
-    Promise.all(
-      layers.map(async (layer): Promise<ExportOverlay> => {
-        const o = resolveOverlay(layer, template.canvas)
-        return {
-          img: await loadImage(o.src),
-          x: o.x,
-          y: o.y,
-          width: o.width,
-          height: o.height,
-        }
-      }),
-    )
-
-  const bg = await loadImage(template.background)
-  const underlays = await loadLayers(template.underlays ?? [])
-  const overlays = await loadLayers(template.overlays)
+  const layers = await prepareLayerImages(template)
   const slotImages: Record<string, HTMLImageElement> = {}
   for (const slot of template.photoSlots) {
     const blobId = project.slots[slot.id]?.imageBlobId
@@ -70,7 +36,7 @@ export async function prepareExportImages(
     slotImages[slot.id] = await loadImage(url)
   }
   return {
-    images: { bg, underlays, overlays, slotImages },
+    images: { ...layers, slotImages },
     revoke: () => urls.forEach((u) => URL.revokeObjectURL(u)),
   }
 }
@@ -85,14 +51,14 @@ export function resolutionWarnings(
   template.photoSlots.forEach((slot, i) => {
     const img = slotImages[slot.id]
     if (!img) return
-    const scale = project.slots[slot.id]?.transform.scale ?? 1
+    const t = project.slots[slot.id]?.transform
     const drawScale =
-      coverScale(slot.width, slot.height, img.width, img.height) * scale
+      fitScale(t?.fit, slot.width, slot.height, img.width, img.height) *
+      (t?.scale ?? 1)
     const effectiveDpi = Math.round(DPI / drawScale)
     if (effectiveDpi < MIN_PHOTO_DPI) {
-      const label = slot.id.includes('retrato') ? 'Retrato' : `Foto ${i + 1}`
       warnings.push(
-        `${label}: ~${effectiveDpi} DPI (recomendado ≥ ${MIN_PHOTO_DPI}). Puede salir pixelada.`,
+        `${slotLabel(slot, i)}: ~${effectiveDpi} DPI (recomendado ≥ ${MIN_PHOTO_DPI}). Puede salir pixelada.`,
       )
     }
   })

@@ -20,7 +20,9 @@ export function createProjectFromTemplate(
 
   const slots: Record<string, ProjectSlot> = {}
   for (const slot of template.photoSlots) {
-    slots[slot.id] = { transform: { ...DEFAULT_SLOT_TRANSFORM } }
+    slots[slot.id] = {
+      transform: { ...DEFAULT_SLOT_TRANSFORM, fit: slot.defaultFit },
+    }
   }
 
   const texts: Record<string, ProjectText> = {}

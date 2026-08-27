@@ -1,6 +1,6 @@
 import { Group, Rect, Text } from 'react-konva'
 import type { PhotoSlot } from '../../types'
-import { SlotFrame } from './frames'
+import { SLOT_PAPER, SlotFrame } from './frames'
 import { slotClip } from './clip'
 
 /**
@@ -19,7 +19,7 @@ export function PhotoSlotView({ slot }: { slot: PhotoSlot }) {
           width={width}
           height={height}
           cornerRadius={cornerRadius}
-          fill="#f4ece1"
+          fill={SLOT_PAPER}
           stroke="#caa45a"
           strokeWidth={3}
           dash={[14, 10]}

@@ -3,7 +3,7 @@ import type Konva from 'konva'
 import { Group, Image as KonvaImage, Rect, Text } from 'react-konva'
 import type { PhotoSlot, SlotTransform } from '../../types'
 import { slotImageLayout } from '../../lib/image'
-import { SlotFrame } from './frames'
+import { SLOT_PAPER, SlotFrame } from './frames'
 import { slotClip } from './clip'
 
 interface Props {
@@ -71,29 +71,45 @@ export function EditablePhotoSlot({
   if (image) {
     const g = slotImageLayout(W, H, image.width, image.height, transform)
     content = (
-      <KonvaImage
-        ref={imgRef}
-        image={image}
-        x={W / 2 + g.offX}
-        y={H / 2 + g.offY}
-        width={g.drawW}
-        height={g.drawH}
-        offsetX={g.drawW / 2}
-        offsetY={g.drawH / 2}
-        rotation={g.rot}
-        draggable
-        onDragEnd={(e) => {
-          onTransform({
-            offsetX: clampTo(e.target.x() - W / 2, g.maxOffX),
-            offsetY: clampTo(e.target.y() - H / 2, g.maxOffY),
-          })
-        }}
-      />
+      <>
+        {transform.fit === 'contain' && (
+          <Rect
+            width={W}
+            height={H}
+            cornerRadius={cornerRadius}
+            fill={SLOT_PAPER}
+            listening={false}
+          />
+        )}
+        <KonvaImage
+          ref={imgRef}
+          image={image}
+          x={W / 2 + g.offX}
+          y={H / 2 + g.offY}
+          width={g.drawW}
+          height={g.drawH}
+          offsetX={g.drawW / 2}
+          offsetY={g.drawH / 2}
+          rotation={g.rot}
+          draggable
+          onDragEnd={(e) => {
+            onTransform({
+              offsetX: clampTo(e.target.x() - W / 2, g.maxOffX),
+              offsetY: clampTo(e.target.y() - H / 2, g.maxOffY),
+            })
+          }}
+        />
+      </>
     )
   } else {
     content = (
       <>
-        <Rect width={W} height={H} cornerRadius={cornerRadius} fill="#f4ece1" />
+        <Rect
+          width={W}
+          height={H}
+          cornerRadius={cornerRadius}
+          fill={SLOT_PAPER}
+        />
         <Rect
           width={W}
           height={H}

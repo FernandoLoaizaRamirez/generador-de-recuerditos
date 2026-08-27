@@ -1,7 +1,5 @@
 import { useEditorStore } from '../../store/editorStore'
-
-const slotLabel = (id: string, index: number) =>
-  id.includes('retrato') ? 'Retrato' : `Foto ${index + 1}`
+import { slotLabel } from '../../lib/slots'
 
 /** Panel de control de los huecos de foto: subir, zoom, rotar, quitar. */
 export function SlotPanel({
@@ -40,7 +38,7 @@ export function SlotPanel({
             >
               <div className="mb-2 flex items-center justify-between">
                 <span className="text-sm font-medium">
-                  {slotLabel(slot.id, i)}
+                  {slotLabel(slot, i)}
                 </span>
                 <span className="text-xs text-brand-ink/40">
                   {has ? 'Con foto' : 'Vacío'}
@@ -49,6 +47,41 @@ export function SlotPanel({
 
               {has ? (
                 <div className="space-y-2">
+                  {/* Llenar o foto completa. Antes solo existía «llenar», así
+                      que una foto vertical en un hueco apaisado perdía la
+                      cabeza o los pies sin más remedio que hacer zoom. */}
+                  <div className="flex gap-1">
+                    {(
+                      [
+                        { fit: 'cover', label: 'Llenar hueco' },
+                        { fit: 'contain', label: 'Foto completa' },
+                      ] as const
+                    ).map((op) => {
+                      const activo = (st.transform.fit ?? 'cover') === op.fit
+                      return (
+                        <button
+                          key={op.fit}
+                          type="button"
+                          aria-pressed={activo}
+                          onClick={() =>
+                            updateSlotTransform(slot.id, {
+                              fit: op.fit,
+                              scale: 1,
+                              offsetX: 0,
+                              offsetY: 0,
+                            })
+                          }
+                          className={`flex-1 rounded-md border px-2 py-1 text-xs transition ${
+                            activo
+                              ? 'border-brand-gold bg-brand-pink-soft font-medium text-brand-ink'
+                              : 'border-brand-gold-soft text-brand-ink/60'
+                          }`}
+                        >
+                          {op.label}
+                        </button>
+                      )
+                    })}
+                  </div>
                   <label className="block text-xs text-brand-ink/60">
                     Zoom
                     <input
