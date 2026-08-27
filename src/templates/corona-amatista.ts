@@ -47,4 +47,8 @@ export const coronaAmatista = caballete({
   ink: '#f3e7dd',
   inkSoft: '#e0cdd6',
   business: '#f2c7b0',
+  // Papel del hueco: la tarjeta de esta plantilla (#603678) un paso más
+  // clara. Con el hueso de serie, una foto que no llena abriría bandas
+  // blancas dentro del marco.
+  paper: '#6f4189',
 })

@@ -113,6 +113,13 @@ export interface PhotoSlot extends Box {
   frameStyle?: FrameStyle
   /** Ajuste inicial de la foto al entrar al hueco. */
   defaultFit: SlotFit
+  /**
+   * Color del papel del hueco: el que se ve sin foto y por las bandas que
+   * deja `fit: 'contain'`. Por defecto un hueso claro, que es lo que quiere
+   * una plantilla clara; las oscuras pasan el suyo o la banda les abre un
+   * boquete blanco en medio del diseño.
+   */
+  paper?: string
 }
 
 /** Campo de texto editable de la plantilla. */

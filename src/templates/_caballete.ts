@@ -110,6 +110,12 @@ export interface CaballeteSpec {
   inkSoft: string
   business: string
   /**
+   * Papel de los huecos de foto. Sin él se usa el hueso de serie, que es lo
+   * correcto en las plantillas claras; las oscuras tienen que pasar el suyo
+   * (ver `paper` en `PhotoSlot`).
+   */
+  paper?: string
+  /**
    * Nivel PREMIUM: añade las tres capas de adorno que separan una plantilla
    * decente de una de escaparate — molduras biseladas con relieve real,
    * decoración delantera que monta sobre los marcos (el solape es lo que da
@@ -219,6 +225,7 @@ export function caballete(spec: CaballeteSpec): TemplateDef {
         cornerRadius: 8,
         frameStyle,
         defaultFit: 'cover',
+        paper: spec.paper,
       },
       {
         id: 'foto-2',
@@ -227,6 +234,7 @@ export function caballete(spec: CaballeteSpec): TemplateDef {
         cornerRadius: 8,
         frameStyle,
         defaultFit: 'cover',
+        paper: spec.paper,
       },
       // ---- mitad inferior (queda al derecho) ----
       {
@@ -238,6 +246,7 @@ export function caballete(spec: CaballeteSpec): TemplateDef {
           : { clipShape: 'rounded' as const, cornerRadius: 6 }),
         frameStyle: retratoFrame,
         defaultFit: 'cover',
+        paper: spec.paper,
       },
     ],
 

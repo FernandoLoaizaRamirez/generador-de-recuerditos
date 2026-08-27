@@ -18,4 +18,8 @@ export const glamNegroOro = caballete({
   ink: '#ddd6c8',
   inkSoft: '#a9a294',
   business: '#d4af52',
+  // Papel del hueco: la tarjeta de esta plantilla (#393939) un paso más
+  // clara. Con el hueso de serie, una foto que no llena abriría bandas
+  // blancas dentro del marco.
+  paper: '#4a4a4a',
 })

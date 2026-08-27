@@ -81,7 +81,7 @@ export function ExportStage({
               width={slot.width}
               height={slot.height}
               cornerRadius={cr}
-              fill={SLOT_PAPER}
+              fill={slot.paper ?? SLOT_PAPER}
               listening={false}
             />
           )}

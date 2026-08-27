@@ -47,6 +47,7 @@ export function EditablePhotoSlot({
     cornerRadius = 0,
   } = slot
 
+  const paper = slot.paper ?? SLOT_PAPER
   const imgRef = useRef<Konva.Image>(null)
   // Estado del pellizco en curso. Vive en un ref y no en el store porque
   // `touchmove` dispara ~60 veces por segundo: mandarlo al store llenaría el
@@ -77,7 +78,7 @@ export function EditablePhotoSlot({
             width={W}
             height={H}
             cornerRadius={cornerRadius}
-            fill={SLOT_PAPER}
+            fill={paper}
             listening={false}
           />
         )}
@@ -104,12 +105,7 @@ export function EditablePhotoSlot({
   } else {
     content = (
       <>
-        <Rect
-          width={W}
-          height={H}
-          cornerRadius={cornerRadius}
-          fill={SLOT_PAPER}
-        />
+        <Rect width={W} height={H} cornerRadius={cornerRadius} fill={paper} />
         <Rect
           width={W}
           height={H}

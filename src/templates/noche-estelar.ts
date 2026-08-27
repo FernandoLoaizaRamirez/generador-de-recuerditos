@@ -18,4 +18,8 @@ export const nocheEstelar = caballete({
   ink: '#ddd6c8',
   inkSoft: '#a9a294',
   business: '#d4af52',
+  // Papel del hueco: la tarjeta de esta plantilla (#303954) un paso más
+  // clara. Con el hueso de serie, una foto que no llena abriría bandas
+  // blancas dentro del marco.
+  paper: '#3d4767',
 })

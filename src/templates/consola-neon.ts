@@ -32,4 +32,8 @@ export const consolaNeon = caballete({
   ink: '#ddd6c8',
   inkSoft: '#a9a294',
   business: '#22d3ee',
+  // Papel del hueco: la tarjeta de esta plantilla (#181b26) un paso más
+  // clara. Con el hueso de serie, una foto que no llena abriría bandas
+  // blancas dentro del marco.
+  paper: '#262a3a',
 })

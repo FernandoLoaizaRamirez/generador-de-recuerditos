@@ -32,4 +32,8 @@ export const mallaCyber = caballete({
   ink: '#ddd6c8',
   inkSoft: '#a9a294',
   business: '#f5c542',
+  // Papel del hueco: la tarjeta de esta plantilla (#1b1c2e) un paso más
+  // clara. Con el hueso de serie, una foto que no llena abriría bandas
+  // blancas dentro del marco.
+  paper: '#292b42',
 })

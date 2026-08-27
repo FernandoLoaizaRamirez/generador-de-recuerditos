@@ -19,7 +19,7 @@ export function PhotoSlotView({ slot }: { slot: PhotoSlot }) {
           width={width}
           height={height}
           cornerRadius={cornerRadius}
-          fill={SLOT_PAPER}
+          fill={slot.paper ?? SLOT_PAPER}
           stroke="#caa45a"
           strokeWidth={3}
           dash={[14, 10]}

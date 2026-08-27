@@ -47,4 +47,8 @@ export const birreteDeHonor = caballete({
   ink: '#f2e9d8',
   inkSoft: '#d5cbb2',
   business: '#e8c893',
+  // Papel del hueco: la tarjeta de esta plantilla (#2b483e) un paso más
+  // clara. Con el hueso de serie, una foto que no llena abriría bandas
+  // blancas dentro del marco.
+  paper: '#375a4e',
 })

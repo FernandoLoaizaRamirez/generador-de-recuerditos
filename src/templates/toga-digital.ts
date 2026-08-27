@@ -32,4 +32,8 @@ export const togaDigital = caballete({
   ink: '#ddd6c8',
   inkSoft: '#a9a294',
   business: '#f5c542',
+  // Papel del hueco: la tarjeta de esta plantilla (#1d2335) un paso más
+  // clara. Con el hueso de serie, una foto que no llena abriría bandas
+  // blancas dentro del marco.
+  paper: '#2c3450',
 })
