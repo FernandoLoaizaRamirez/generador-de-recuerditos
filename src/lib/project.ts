@@ -30,6 +30,10 @@ export function createProjectFromTemplate(
     let value = ''
     if (field.role === 'businessName') value = profile?.name ?? ''
     else if (field.role === 'phone') value = profile?.phone ?? ''
+    // El lettering del evento entra escrito. Es texto de la plantilla, no un
+    // dato del cliente: quedarse como placeholder gris significaba que el
+    // «Mis XV Años» se veía en el editor y NO salía en el archivo impreso.
+    else if (field.role === 'eventTitle') value = field.placeholder
     texts[field.id] = { value }
   }
 

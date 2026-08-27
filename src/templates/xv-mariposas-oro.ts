@@ -143,7 +143,7 @@ export const xvMariposasOro: TemplateDef = {
       fontSize: 96,
       color: '#c8a04a',
       maxLines: 1,
-      role: 'custom',
+      role: 'eventTitle',
       placeholder: 'Mis XV Años',
       sample: 'Mis XV',
       gradient: {

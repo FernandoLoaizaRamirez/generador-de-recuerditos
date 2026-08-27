@@ -250,7 +250,7 @@ export function caballete(spec: CaballeteSpec): TemplateDef {
         fontSize: 96,
         color: spec.nameColor,
         maxLines: 1,
-        role: 'custom',
+        role: 'eventTitle',
         placeholder: copy.evento,
         sample: copy.eventoSample,
         gradient: { colorStops: spec.nameGradient ?? GOLD, angle: 'vertical' },

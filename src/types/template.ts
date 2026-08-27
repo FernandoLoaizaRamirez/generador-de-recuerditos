@@ -44,6 +44,12 @@ export type FrameStyle = 'goldOrnate' | 'thin' | 'silver' | 'none'
  */
 export type TextRole =
   | 'quinceaneraName'
+  /**
+   * El lettering del evento («Mis XV Años», «Nuestra Boda»…). Se autocompleta
+   * al crear el proyecto: es texto de la propia plantilla, no un dato del
+   * cliente, y como placeholder gris no se imprimía.
+   */
+  | 'eventTitle'
   | 'message'
   | 'businessName'
   | 'phone'
