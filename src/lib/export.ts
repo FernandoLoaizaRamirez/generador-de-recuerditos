@@ -1,8 +1,12 @@
 import { jsPDF } from 'jspdf'
 import type Konva from 'konva'
-import type { Project, TemplateDef } from '../types'
+import {
+  DEFAULT_SLOT_TRANSFORM,
+  type Project,
+  type TemplateDef,
+} from '../types'
 import { getImageBlob } from './db'
-import { fitScale } from './image'
+import { slotImageLayout } from './image'
 import { loadImage, prepareLayerImages, type LayerImages } from './layers'
 import { DPI, MIN_PHOTO_DPI } from './print'
 import { slotLabel } from './slots'
@@ -51,11 +55,18 @@ export function resolutionWarnings(
   template.photoSlots.forEach((slot, i) => {
     const img = slotImages[slot.id]
     if (!img) return
-    const t = project.slots[slot.id]?.transform
-    const drawScale =
-      fitScale(t?.fit, slot.width, slot.height, img.width, img.height) *
-      (t?.scale ?? 1)
-    const effectiveDpi = Math.round(DPI / drawScale)
+    const t = project.slots[slot.id]?.transform ?? DEFAULT_SLOT_TRANSFORM
+    // El tamaño dibujado se pide al MISMO layout que pinta la foto, no a una
+    // cuenta paralela: con la foto girada 90° el ancho sale del alto de la
+    // imagen, y calcularlo aparte anunciaba un DPI que no era el del archivo.
+    const { drawW } = slotImageLayout(
+      slot.width,
+      slot.height,
+      img.width,
+      img.height,
+      t,
+    )
+    const effectiveDpi = Math.round((DPI * img.width) / drawW)
     if (effectiveDpi < MIN_PHOTO_DPI) {
       warnings.push(
         `${slotLabel(slot, i)}: ~${effectiveDpi} DPI (recomendado ≥ ${MIN_PHOTO_DPI}). Puede salir pixelada.`,
