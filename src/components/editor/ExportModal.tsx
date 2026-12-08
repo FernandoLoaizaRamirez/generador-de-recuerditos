@@ -14,6 +14,7 @@ import {
 import { DPI } from '../../lib/print'
 import { missingContentWarnings } from '../../lib/slots'
 import { ExportStage } from '../ExportStage'
+import { ReportarACentral } from '../central/TareaCentral'
 
 interface Props {
   project: Project
@@ -48,6 +49,7 @@ export function ExportModal({ project, template, onClose }: Props) {
   const [destino, setDestino] = useState<Destino>('foto')
   const [cropMarks, setCropMarks] = useState(false)
   const withBleed = destino === 'imprenta'
+  const [pdfName, setPdfName] = useState<string | null>(null)
   const stageRef = useRef<Konva.Stage>(null)
 
   useEffect(() => {
@@ -83,6 +85,7 @@ export function ExportModal({ project, template, onClose }: Props) {
       const base = safeFileName(project.name)
       if (format === 'pdf') {
         downloadBlob(stageToPdf(stage), `${base}.pdf`)
+        setPdfName(`${base}.pdf`)
       } else if (format === 'png') {
         downloadBlob(await stageToPng(stage), `${base}.png`)
       } else {
@@ -289,6 +292,7 @@ export function ExportModal({ project, template, onClose }: Props) {
                     ? 'Generando JPG…'
                     : 'Descargar JPG (WhatsApp)'}
                 </button>
+                <ReportarACentral pdf={pdfName} />
               </div>
 
               {/* Medidas REALES del archivo que se descarga, no las del diseño. */}

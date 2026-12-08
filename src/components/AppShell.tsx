@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 import { Link, Outlet, useNavigate } from 'react-router-dom'
+import { TareaBanner } from './central/TareaCentral'
 
 /** Marco responsivo de la app: cabecera con marca + navegación, y contenido. */
 export function AppShell() {
@@ -33,6 +34,7 @@ export function AppShell() {
           </div>
         </div>
       </header>
+      <TareaBanner />
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
         <Suspense

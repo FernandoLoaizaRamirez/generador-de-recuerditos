@@ -184,3 +184,7 @@ plantilla nunca abierta no está disponible sin internet.
 Build estático en `/dist`. GitHub Actions publica en Pages en cada push a
 `main`. La ruta base se resuelve en build: `/` en Vercel y en desarrollo,
 `/generador-de-recuerditos/` en Pages.
+
+## Conexión con la central
+
+Si la central abre la app con `?tarea=<id>`, el aviso superior lee el resumen del evento (festejada, tipo y fecha) y, tras descargar el PDF, el botón «Enviar a revisión en la central» reporta la tarea en `en_revision` con la ruta del archivo. Se configura con `VITE_CENTRAL_URL` y `VITE_CENTRAL_KEY` (ver `.env.example`); el equipo se vincula una vez con el código de la central. Sin configuración, la app funciona igual. El cliente viene del kit TypeScript de `yesenia-contrato`, copiado en `src/lib/central/`.
