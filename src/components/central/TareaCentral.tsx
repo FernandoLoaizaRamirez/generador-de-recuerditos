@@ -20,10 +20,10 @@ export function TareaBanner() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!tarea?.evento || !cfg || !equipo) return
+    if (!tarea || !cfg || !equipo) return
     let cancelado = false
     crearCliente(cfg, equipo)
-      .getEventSummary(tarea.evento)
+      .getEventSummaryByTask(tarea.tarea)
       .then((r) => !cancelado && setResumen(r))
       .catch(
         () =>
@@ -33,7 +33,7 @@ export function TareaBanner() {
       cancelado = true
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tarea?.evento, equipo])
+  }, [tarea?.tarea, equipo])
 
   if (!tarea) return null
   return (

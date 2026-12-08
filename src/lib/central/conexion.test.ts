@@ -25,11 +25,11 @@ const ok = (b: unknown) =>
   Promise.resolve(new Response(JSON.stringify(b), { status: 200 }))
 
 describe('leerTareaDeUrl', () => {
-  it('lee tarea y evento de la query y los recuerda', () => {
+  it('lee la tarea de la query y los recuerda', () => {
     const s = almacen()
-    expect(
-      leerTareaDeUrl({ search: '?tarea=t1&evento=e1', hash: '#/' }, s),
-    ).toEqual({ tarea: 't1', evento: 'e1' })
+    expect(leerTareaDeUrl({ search: '?tarea=t1', hash: '#/' }, s)).toEqual({
+      tarea: 't1',
+    })
     expect(leerTareaDeUrl({ search: '', hash: '#/perfil' }, s)?.tarea).toBe(
       't1',
     )
@@ -37,7 +37,7 @@ describe('leerTareaDeUrl', () => {
   it('también lee la query dentro del hash', () => {
     expect(
       leerTareaDeUrl({ search: '', hash: '#/?tarea=t2' }, almacen()),
-    ).toEqual({ tarea: 't2', evento: undefined })
+    ).toEqual({ tarea: 't2' })
   })
   it('sin tarea devuelve null', () => {
     expect(leerTareaDeUrl({ search: '', hash: '' }, almacen())).toBeNull()
@@ -75,13 +75,13 @@ describe('central', () => {
     const f = vi.fn(() =>
       ok({ festejada: 'Ana', fecha: '2027-01-10', tipo: 'XV años' }),
     ) as unknown as typeof fetch
-    const r = await crearCliente(cfg, eq, f).getEventSummary('e1')
+    const r = await crearCliente(cfg, eq, f).getEventSummaryByTask('t1')
     expect(r.festejada).toBe('Ana')
     const [url, init] = (f as unknown as ReturnType<typeof vi.fn>).mock
       .calls[0]!
     expect(url).toContain('/rpc/contract_event_summary')
     expect(init.headers['x-device-token']).toBe('tok')
-    expect(JSON.parse(init.body)).toEqual({ event_id: 'e1' })
+    expect(JSON.parse(init.body)).toEqual({ task_id: 't1' })
   })
 
   it('reporta en_revision con la ruta del PDF, nunca hecho', async () => {

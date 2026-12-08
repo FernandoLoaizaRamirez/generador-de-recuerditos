@@ -3,7 +3,7 @@ import { CentralClient, type ResumenEvento } from './index'
 /**
  * Conexión de Recuerditos con la central (videofilmaciones-yesenia-system).
  *
- * La central abre esta app con `?tarea=<id>` (y, si puede, `&evento=<id>`).
+ * La central abre esta app con `?tarea=<id>`.
  * Con eso se lee el resumen del evento y, al terminar, se reporta la tarea en
  * `en_revision` con la ruta del PDF. Si la central no está configurada o no
  * responde, la app sigue igual: la tarea se lleva a mano.
@@ -14,8 +14,6 @@ const CLAVE_EQUIPO = 'central.equipo'
 
 export interface TareaAbierta {
   tarea: string
-  /** El resumen se pide por evento; la URL de apertura debe traerlo. */
-  evento?: string
 }
 
 export interface EquipoVinculado {
@@ -44,10 +42,7 @@ export function leerTareaDeUrl(
     const p = new URLSearchParams(q)
     const tarea = p.get('tarea')?.trim()
     if (tarea) {
-      const abierta: TareaAbierta = {
-        tarea,
-        evento: p.get('evento')?.trim() || undefined,
-      }
+      const abierta: TareaAbierta = { tarea }
       almacen.setItem(CLAVE_TAREA, JSON.stringify(abierta))
       return abierta
     }

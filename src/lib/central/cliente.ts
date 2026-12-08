@@ -72,6 +72,13 @@ export class CentralClient {
     })
   }
 
+  /** Resumen del evento a partir de la tarea con la que se abrió la app (?tarea=...). */
+  getEventSummaryByTask(taskId: string): Promise<ResumenEvento> {
+    return this.rpc<ResumenEvento>('contract_event_summary', {
+      task_id: taskId,
+    })
+  }
+
   /** Reporta el resultado de una tarea (contract_report_result). Valida antes de enviar. */
   async reportResult(taskId: string, resultado: Resultado): Promise<unknown> {
     const r = asegurarResultado(resultado)
