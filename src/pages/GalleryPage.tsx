@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { TemplateDef } from '../types'
+import { dominantColorOfFile, rankByDress, type Rgb } from '../lib/colorMatch'
 import { featuredTemplates, templates, templatesByCategory } from '../templates'
 
 function TemplateCard({ template }: { template: TemplateDef }) {
@@ -42,6 +44,20 @@ export function GalleryPage() {
   const groups = templatesByCategory()
   const featured = featuredTemplates()
   const plural = (n: number) => (n === 1 ? '' : 's')
+  const [dress, setDress] = useState<Rgb | null>(null)
+  const [dressError, setDressError] = useState(false)
+  const suggested = dress ? rankByDress(templates, dress).slice(0, 4) : []
+
+  async function onDressPhoto(file: File | undefined) {
+    if (!file) return
+    setDressError(false)
+    try {
+      setDress(await dominantColorOfFile(file))
+    } catch {
+      setDress(null)
+      setDressError(true)
+    }
+  }
 
   return (
     <section>
@@ -51,6 +67,49 @@ export function GalleryPage() {
         {plural(templates.length)} en {groups.length} categoría
         {plural(groups.length)}.
       </p>
+
+      <div className="mb-8 flex flex-wrap items-center gap-3 rounded-xl border border-brand-gold-soft bg-white p-3 text-sm">
+        <label className="font-medium" htmlFor="dress-photo">
+          ¿De qué color es el vestido?
+        </label>
+        <input
+          id="dress-photo"
+          type="file"
+          accept="image/*"
+          onChange={(e) => void onDressPhoto(e.target.files?.[0])}
+          className="text-xs"
+        />
+        <span className="text-xs text-brand-ink/50">
+          Sube una foto y te sugerimos diseños. La foto no sale de tu equipo.
+        </span>
+        {dress && (
+          <span
+            className="h-6 w-6 rounded-full border border-brand-gold-soft"
+            style={{
+              backgroundColor: `rgb(${dress.r | 0},${dress.g | 0},${dress.b | 0})`,
+            }}
+            title="Color detectado"
+          />
+        )}
+        {dressError && (
+          <span className="text-xs text-red-600">
+            No se pudo leer esa foto.
+          </span>
+        )}
+      </div>
+
+      {suggested.length > 0 && (
+        <section className="mb-10 rounded-xl border border-brand-gold-soft bg-brand-pink-soft/40 p-4 sm:p-5">
+          <h3 className="mb-4 text-base font-semibold tracking-tight">
+            Sugeridas para ese vestido
+          </h3>
+          <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+            {suggested.map((template) => (
+              <TemplateCard key={template.id} template={template} />
+            ))}
+          </ul>
+        </section>
+      )}
 
       {featured.length > 0 && (
         <section className="mb-10 rounded-xl border border-brand-gold-soft bg-brand-pink-soft/40 p-4 sm:p-5">
