@@ -18,4 +18,5 @@ export const lilaEncanto = caballete({
   ink: '#6f6252',
   inkSoft: '#8a7355',
   business: '#9a7434',
+  tint: { base: '#c4a4e2', hueFrom: 255, hueTo: 285 },
 })

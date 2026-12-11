@@ -3,14 +3,23 @@ import { useNavigate } from 'react-router-dom'
 import type { TemplateDef } from '../types'
 import { dominantColorOfFile, rankByDress, type Rgb } from '../lib/colorMatch'
 import { featuredTemplates, templates, templatesByCategory } from '../templates'
+import { rgbToHex } from '../lib/tint'
 
-function TemplateCard({ template }: { template: TemplateDef }) {
+function TemplateCard({
+  template,
+  dress,
+}: {
+  template: TemplateDef
+  /** Hex del vestido, si ya se eligió: la vista previa sale pintada. */
+  dress?: string
+}) {
   const navigate = useNavigate()
+  const query = dress && template.tint ? `?vestido=${dress.slice(1)}` : ''
   return (
     <li>
       <button
         type="button"
-        onClick={() => navigate(`/plantillas/${template.id}`)}
+        onClick={() => navigate(`/plantillas/${template.id}${query}`)}
         className="group block w-full overflow-hidden rounded-xl border border-brand-gold-soft bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
       >
         <div className="aspect-[2/3] w-full overflow-hidden bg-brand-pink-soft">
@@ -23,7 +32,10 @@ function TemplateCard({ template }: { template: TemplateDef }) {
         </div>
         <div className="px-3 py-2.5">
           <p className="truncate text-sm font-medium">{template.name}</p>
-          <p className="text-xs text-brand-ink/50">4×6&quot; · 300 DPI</p>
+          <p className="text-xs text-brand-ink/50">
+            4×6&quot; · 300 DPI
+            {template.tint ? ' · toma el color del vestido' : ''}
+          </p>
         </div>
       </button>
     </li>
@@ -47,6 +59,7 @@ export function GalleryPage() {
   const [dress, setDress] = useState<Rgb | null>(null)
   const [dressError, setDressError] = useState(false)
   const suggested = dress ? rankByDress(templates, dress).slice(0, 4) : []
+  const dressHex = dress ? rgbToHex(dress.r, dress.g, dress.b) : undefined
 
   async function onDressPhoto(file: File | undefined) {
     if (!file) return
@@ -80,7 +93,9 @@ export function GalleryPage() {
           className="text-xs"
         />
         <span className="text-xs text-brand-ink/50">
-          Sube una foto y te sugerimos diseños. La foto no sale de tu equipo.
+          Sube una foto y te sugerimos diseños; los que dicen «toma el color del
+          vestido» se abren ya pintados de ese color. La foto no sale de tu
+          equipo.
         </span>
         {dress && (
           <span
@@ -105,7 +120,11 @@ export function GalleryPage() {
           </h3>
           <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
             {suggested.map((template) => (
-              <TemplateCard key={template.id} template={template} />
+              <TemplateCard
+                key={template.id}
+                template={template}
+                dress={dressHex}
+              />
             ))}
           </ul>
         </section>
@@ -123,7 +142,11 @@ export function GalleryPage() {
           </div>
           <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
             {featured.map((template) => (
-              <TemplateCard key={template.id} template={template} />
+              <TemplateCard
+                key={template.id}
+                template={template}
+                dress={dressHex}
+              />
             ))}
           </ul>
         </section>
@@ -142,7 +165,11 @@ export function GalleryPage() {
             </div>
             <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
               {group.items.map((template) => (
-                <TemplateCard key={template.id} template={template} />
+                <TemplateCard
+                  key={template.id}
+                  template={template}
+                  dress={dressHex}
+                />
               ))}
             </ul>
           </section>

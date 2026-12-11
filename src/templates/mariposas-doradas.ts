@@ -18,4 +18,5 @@ export const mariposasDoradas = caballete({
   ink: '#6f6252',
   inkSoft: '#8a7355',
   business: '#9a7434',
+  tint: { base: '#efb0c2', hueFrom: 315, hueTo: 355 },
 })

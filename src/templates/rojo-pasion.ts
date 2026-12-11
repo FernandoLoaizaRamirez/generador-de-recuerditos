@@ -22,4 +22,5 @@ export const rojoPasion = caballete({
   // clara. Con el hueso de serie, una foto que no llena abriría bandas
   // blancas dentro del marco.
   paper: '#93374e',
+  tint: { base: '#7a1830', hueFrom: 330, hueTo: 358 },
 })
