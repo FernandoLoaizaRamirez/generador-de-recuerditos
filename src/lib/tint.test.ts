@@ -52,9 +52,18 @@ describe('tint', () => {
   it('repinta píxeles sin tocar el alfa ni los transparentes', () => {
     const p = tintParams(ROSA, '#1f7a4d')!
     const data = new Uint8ClampedArray([
-      214, 51, 108, 200, // rosa
-      200, 160, 74, 255, // oro
-      214, 51, 108, 0, // rosa transparente
+      214,
+      51,
+      108,
+      200, // rosa
+      200,
+      160,
+      74,
+      255, // oro
+      214,
+      51,
+      108,
+      0, // rosa transparente
     ])
     tintPixels(p, data)
     expect(data[3]).toBe(200)

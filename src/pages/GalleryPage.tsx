@@ -93,8 +93,8 @@ export function GalleryPage() {
           className="text-xs"
         />
         <span className="text-xs text-brand-ink/50">
-          Sube una foto y te sugerimos diseños; los que dicen «toma el color
-          del vestido» se abren ya pintados de ese color. La foto no sale de tu
+          Sube una foto y te sugerimos diseños; los que dicen «toma el color del
+          vestido» se abren ya pintados de ese color. La foto no sale de tu
           equipo.
         </span>
         {dress && (
@@ -120,7 +120,11 @@ export function GalleryPage() {
           </h3>
           <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
             {suggested.map((template) => (
-              <TemplateCard key={template.id} template={template} dress={dressHex} />
+              <TemplateCard
+                key={template.id}
+                template={template}
+                dress={dressHex}
+              />
             ))}
           </ul>
         </section>
@@ -138,7 +142,11 @@ export function GalleryPage() {
           </div>
           <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
             {featured.map((template) => (
-              <TemplateCard key={template.id} template={template} dress={dressHex} />
+              <TemplateCard
+                key={template.id}
+                template={template}
+                dress={dressHex}
+              />
             ))}
           </ul>
         </section>
@@ -157,7 +165,11 @@ export function GalleryPage() {
             </div>
             <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
               {group.items.map((template) => (
-                <TemplateCard key={template.id} template={template} dress={dressHex} />
+                <TemplateCard
+                  key={template.id}
+                  template={template}
+                  dress={dressHex}
+                />
               ))}
             </ul>
           </section>
