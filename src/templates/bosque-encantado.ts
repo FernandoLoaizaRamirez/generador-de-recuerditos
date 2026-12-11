@@ -18,4 +18,5 @@ export const bosqueEncantado = caballete({
   ink: '#6f6252',
   inkSoft: '#8a7355',
   business: '#9a7434',
+  tint: { base: '#b7cda6', hueFrom: 75, hueTo: 110 },
 })

@@ -51,4 +51,5 @@ export const coronaAmatista = caballete({
   // clara. Con el hueso de serie, una foto que no llena abriría bandas
   // blancas dentro del marco.
   paper: '#6f4189',
+  tint: { base: '#54276e', hueFrom: 265, hueTo: 320 },
 })

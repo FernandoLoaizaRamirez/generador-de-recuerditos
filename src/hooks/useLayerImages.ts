@@ -3,7 +3,7 @@ import type { TemplateDef } from '../types'
 import { prepareLayerImages, type LayerImages } from '../lib/layers'
 
 interface Loaded {
-  templateId: string
+  template: TemplateDef
   layers: LayerImages
 }
 
@@ -26,9 +26,8 @@ export function useLayerImages(
   useEffect(() => {
     if (!template) return
     let cancelled = false
-    const templateId = template.id
     void prepareLayerImages(template).then((layers) => {
-      if (!cancelled) setLoaded({ templateId, layers })
+      if (!cancelled) setLoaded({ template, layers })
     })
     return () => {
       cancelled = true
@@ -36,5 +35,7 @@ export function useLayerImages(
   }, [template])
 
   if (!template) return null
-  return loaded?.templateId === template.id ? loaded.layers : null
+  // Se compara el objeto y no el id: la versión pintada con el color del
+  // vestido comparte id con la original y trae otras capas.
+  return loaded?.template === template ? loaded.layers : null
 }

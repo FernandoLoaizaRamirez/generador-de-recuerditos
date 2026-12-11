@@ -14,6 +14,8 @@ import { EditorCanvas } from '../components/EditorCanvas'
 import { PrintPreviewCanvas } from '../components/PrintPreviewCanvas'
 import { SlotPanel } from '../components/editor/SlotPanel'
 import { TextPanel } from '../components/editor/TextPanel'
+import { DressColorPanel } from '../components/editor/DressColorPanel'
+import { useTintedTemplate } from '../hooks/useTintedTemplate'
 
 // El modal de exportación (incluye jsPDF) se carga solo al abrirlo.
 const ExportModal = lazy(() =>
@@ -29,6 +31,7 @@ export function EditorPage() {
   const init = useEditorStore((s) => s.init)
   const project = useEditorStore((s) => s.project)
   const template = useEditorStore((s) => s.template)
+  const baseTemplate = useEditorStore((s) => s.baseTemplate)
   const dirty = useEditorStore((s) => s.dirty)
   const past = useEditorStore((s) => s.past)
   const future = useEditorStore((s) => s.future)
@@ -61,6 +64,16 @@ export function EditorPage() {
       cancelled = true
     }
   }, [projectId, init])
+
+  // Pintar la plantilla con el color del vestido. La versión pintada pasa al
+  // store como la plantilla que se dibuja; el resto del editor no se entera.
+  const [tinted, tintPending] = useTintedTemplate(
+    baseTemplate,
+    project?.dressColor,
+  )
+  useEffect(() => {
+    if (tinted) useEditorStore.getState().setShownTemplate(tinted)
+  }, [tinted])
 
   // Limpiar el store al salir y barrer las fotos que quedaron huérfanas.
   //
@@ -241,12 +254,15 @@ export function EditorPage() {
         </div>
 
         <div className="space-y-6">
+          <DressColorPanel pending={tintPending} />
           <SlotPanel onRequestUpload={requestUpload} />
           <TextPanel />
           <button
             type="button"
             onClick={() => setShowExport(true)}
-            className="w-full rounded-lg bg-brand-gold px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:brightness-105"
+            // No exportar a medio pintar: saldría el color anterior.
+            disabled={tintPending}
+            className="w-full rounded-lg bg-brand-gold px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:brightness-105 disabled:opacity-50"
           >
             🖨️ Exportar para imprimir
           </button>

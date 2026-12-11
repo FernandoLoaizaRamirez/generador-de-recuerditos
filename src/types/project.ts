@@ -57,6 +57,12 @@ export interface Project {
   slots: Record<string, ProjectSlot>
   /** Estado por campo, indexado por `TextField.id`. */
   texts: Record<string, ProjectText>
+  /**
+   * Color del vestido (hex). Con él, las plantillas que lo admiten pintan su
+   * color propio (flores, mariposas, fondo) en ese tono. Sin valor, el diseño
+   * sale como viene.
+   */
+  dressColor?: string
 }
 
 /** Perfil reutilizable del negocio (autocompleta la marca en cada proyecto). */
