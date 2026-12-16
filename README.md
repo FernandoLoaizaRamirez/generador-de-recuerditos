@@ -163,6 +163,19 @@ clipShape: 'custom',
 clipPath: 'M0,655 L0,200 A200,200 0 0 1 400,200 L400,655 Z',
 ```
 
+### Color del vestido
+
+Las plantillas con `tint` se pintan con el color del vestido de la
+quinceañera: en el editor, el panel «Color del vestido» trae colores rápidos,
+un selector libre y «Sacar de una foto». `tint` dice qué color trae el arte
+(`base`) y qué rango de tonos se mueve (`hueFrom`..`hueTo`, grados); el oro,
+los blancos y los grises quedan como están. La cuenta vive en
+`src/lib/tint.ts` (pura, con pruebas) y `src/lib/tintTemplate.ts` repinta las
+capas en un lienzo y devuelve otra `TemplateDef`, así que editor, vista de
+impresión y PDF no cambian. Un vestido blanco, negro o plateado deja el diseño
+como viene. Las plantillas doradas o naranjas no llevan `tint`, porque su
+color propio choca con el oro.
+
 ## Exportación
 
 PNG y JPG a resolución de impresión, y PDF con página en pulgadas exactas.

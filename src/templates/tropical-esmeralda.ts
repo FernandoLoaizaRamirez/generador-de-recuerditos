@@ -18,4 +18,5 @@ export const tropicalEsmeralda = caballete({
   ink: '#6f6252',
   inkSoft: '#8a7355',
   business: '#9a7434',
+  tint: { base: '#1f5e3c', hueFrom: 125, hueTo: 160 },
 })

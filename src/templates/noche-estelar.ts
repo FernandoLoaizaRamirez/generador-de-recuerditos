@@ -22,4 +22,5 @@ export const nocheEstelar = caballete({
   // clara. Con el hueso de serie, una foto que no llena abriría bandas
   // blancas dentro del marco.
   paper: '#3d4767',
+  tint: { base: '#202a47', hueFrom: 210, hueTo: 240 },
 })

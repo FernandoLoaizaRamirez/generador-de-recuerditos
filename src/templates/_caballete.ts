@@ -128,6 +128,8 @@ export interface CaballeteSpec {
   featured?: boolean
   /** Adornos extra, ya posicionados por mitad. */
   overlays?: TemplateDef['overlays']
+  /** Pintarla con el color del vestido (ver `TemplateDef.tint`). */
+  tint?: TemplateDef['tint']
 }
 
 /** Degradado metálico por defecto, derivado del color del nombre. */
@@ -190,6 +192,7 @@ export function caballete(spec: CaballeteSpec): TemplateDef {
     name: spec.name,
     category: spec.category,
     ...(spec.featured ? { featured: true } : {}),
+    ...(spec.tint ? { tint: spec.tint } : {}),
     thumbnail: `${BASE}/thumbnail.svg`,
     version: spec.version ?? 2,
     fold: { atY: CAB.foldY },

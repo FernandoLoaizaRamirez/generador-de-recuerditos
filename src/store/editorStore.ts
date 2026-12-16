@@ -4,6 +4,12 @@ import type { Project, SlotTransform, TemplateDef } from '../types'
 const HISTORY_LIMIT = 50
 
 interface EditorState {
+  /** La plantilla tal cual viene del catálogo. */
+  baseTemplate: TemplateDef | null
+  /**
+   * La que se dibuja: la base, o su versión pintada con el color del vestido
+   * (ver `useTintedTemplate`). Editor, vista de impresión y PDF leen esta.
+   */
   template: TemplateDef | null
   project: Project | null
   selectedSlotId: string | null
@@ -21,6 +27,10 @@ interface EditorState {
   removeSlotImage: (slotId: string) => void
   setText: (fieldId: string, value: string) => void
   setName: (name: string) => void
+  /** Color del vestido en hex, o `undefined` para volver al diseño original. */
+  setDressColor: (hex: string | undefined) => void
+  /** Cambia la plantilla que se dibuja (la pintada). No toca el proyecto. */
+  setShownTemplate: (template: TemplateDef) => void
 
   selectSlot: (slotId: string | null) => void
   selectText: (fieldId: string | null) => void
@@ -51,6 +61,7 @@ function mutate(
 }
 
 export const useEditorStore = create<EditorState>((set, get) => ({
+  baseTemplate: null,
   template: null,
   project: null,
   selectedSlotId: null,
@@ -61,6 +72,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
   init: (template, project) =>
     set({
+      baseTemplate: template,
       template,
       project,
       selectedSlotId: null,
@@ -72,6 +84,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
   reset: () =>
     set({
+      baseTemplate: null,
       template: null,
       project: null,
       selectedSlotId: null,
@@ -132,6 +145,22 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     ),
 
   setName: (name) => set((s) => mutate(s, (p) => ({ ...p, name }))),
+
+  setDressColor: (hex) =>
+    set((s) => {
+      if (s.project?.dressColor === hex) return {}
+      return mutate(s, (p) => {
+        const next = { ...p }
+        if (hex) next.dressColor = hex
+        else delete next.dressColor
+        return next
+      })
+    }),
+
+  setShownTemplate: (template) =>
+    set((s) =>
+      s.baseTemplate && template.id === s.baseTemplate.id ? { template } : {},
+    ),
 
   selectSlot: (slotId) => set({ selectedSlotId: slotId, selectedTextId: null }),
   selectText: (fieldId) =>
