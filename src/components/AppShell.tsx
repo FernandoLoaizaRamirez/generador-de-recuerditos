@@ -20,16 +20,16 @@ export function AppShell() {
           <div className="flex shrink-0 items-center gap-3">
             <Link
               to="/perfil"
-              className="hidden text-sm text-brand-ink/60 hover:text-brand-ink sm:inline"
+              className="py-2 text-sm text-brand-ink/60 hover:text-brand-ink"
             >
               Perfil
             </Link>
             <button
               type="button"
               onClick={() => navigate('/plantillas')}
-              className="rounded-lg bg-brand-gold px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:brightness-105"
+              className="rounded-lg bg-brand-gold px-3 py-2 text-sm font-medium text-white shadow-sm transition hover:brightness-105 sm:px-4"
             >
-              + Nuevo recuerdo
+              + Nuevo<span className="hidden sm:inline"> recuerdo</span>
             </button>
           </div>
         </div>

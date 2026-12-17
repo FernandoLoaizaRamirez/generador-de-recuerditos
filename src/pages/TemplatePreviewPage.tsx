@@ -1,5 +1,7 @@
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { getTemplate } from '../templates'
+import { useTintedTemplate } from '../hooks/useTintedTemplate'
+import { hexToRgb } from '../lib/tint'
 import { TemplateCanvas } from '../components/TemplateCanvas'
 import { getProfile, saveProject } from '../lib/db'
 import { createProjectFromTemplate } from '../lib/project'
@@ -13,11 +15,18 @@ export function TemplatePreviewPage() {
   const { templateId } = useParams()
   const navigate = useNavigate()
   const template = templateId ? getTemplate(templateId) : undefined
+  // `?vestido=rrggbb` llega desde la galería cuando ya se eligió el color del
+  // vestido: la vista previa sale pintada y el proyecto nace con ese color.
+  const [params] = useSearchParams()
+  const raw = params.get('vestido')
+  const dress = raw && hexToRgb(raw) ? `#${raw.replace(/^#/, '')}` : undefined
+  const [shown] = useTintedTemplate(template, dress)
 
   const handleUse = async () => {
     if (!template) return
     const profile = await getProfile()
     const project = createProjectFromTemplate(template, profile)
+    if (dress && template.tint) project.dressColor = dress
     await saveProject(project)
     navigate(`/editor/${project.id}`)
   }
@@ -59,9 +68,12 @@ export function TemplatePreviewPage() {
 
       <div className="mx-auto max-w-[460px]">
         <div className="overflow-hidden rounded-xl shadow-lg ring-1 ring-brand-gold-soft">
-          <TemplateCanvas template={template} />
+          <TemplateCanvas template={shown ?? template} />
         </div>
         <p className="mt-3 text-center text-xs text-brand-ink/50">
+          {dress && template.tint
+            ? 'Pintada con el color del vestido; en el editor se puede cambiar. '
+            : ''}
           {template.fold
             ? 'Caballete plegable: se imprime en una hoja, se dobla por el centro y se para solo. '
             : ''}

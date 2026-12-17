@@ -34,6 +34,9 @@ export const deluxeValentina: TemplateDef = {
   version: 4,
   fold: { atY: 900 },
   canvas: { width: 1200, height: 1800, bleedPx: 38, safePx: 38 },
+  // Rosas y mariposas en rosa (tono ~340°). El oro de los marcos arranca en
+  // ~15°, por eso el rango se corta en 8°.
+  tint: { base: '#e07aa0', hueFrom: 300, hueTo: 8 },
   background: `${BASE}/base.svg`,
   underlays: [
     { src: `${BASE}/FondoArriba.png`, x: 0, y: 0, width: 1200, height: 900 },

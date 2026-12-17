@@ -17,6 +17,7 @@ export type {
   TextRole,
   TextShadow,
   TextStroke,
+  TintSpec,
 } from './template'
 
 export type {

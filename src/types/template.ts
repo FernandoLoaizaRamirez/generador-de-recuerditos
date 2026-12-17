@@ -184,6 +184,18 @@ export interface FoldSpec {
   atY: number
 }
 
+/**
+ * Cómo se pinta la plantilla con el color del vestido (ver `src/lib/tint.ts`).
+ * Se mueve SOLO el rango de tonos `hueFrom`..`hueTo` (grados, puede cruzar
+ * el 0) hacia el tono del vestido, tomando `base` como el color que el arte
+ * trae de origen. El oro, los blancos y los grises quedan como están.
+ */
+export interface TintSpec {
+  base: string
+  hueFrom: number
+  hueTo: number
+}
+
 /** Definición declarativa completa de una plantilla. */
 export interface TemplateDef {
   id: string
@@ -214,4 +226,10 @@ export interface TemplateDef {
   overlays: OverlayLayer[]
   photoSlots: PhotoSlot[]
   textFields: TextField[]
+  /**
+   * Si está, el diseño se puede pintar con el color del vestido. Las que no
+   * lo traen (las doradas o naranjas, donde el color propio choca con el oro)
+   * se imprimen siempre como vienen.
+   */
+  tint?: TintSpec
 }

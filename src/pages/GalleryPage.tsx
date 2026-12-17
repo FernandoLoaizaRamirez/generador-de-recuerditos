@@ -3,14 +3,23 @@ import { useNavigate } from 'react-router-dom'
 import type { TemplateDef } from '../types'
 import { dominantColorOfFile, rankByDress, type Rgb } from '../lib/colorMatch'
 import { featuredTemplates, templates, templatesByCategory } from '../templates'
+import { rgbToHex } from '../lib/tint'
 
-function TemplateCard({ template }: { template: TemplateDef }) {
+function TemplateCard({
+  template,
+  dress,
+}: {
+  template: TemplateDef
+  /** Hex del vestido, si ya se eligió: la vista previa sale pintada. */
+  dress?: string
+}) {
   const navigate = useNavigate()
+  const query = dress && template.tint ? `?vestido=${dress.slice(1)}` : ''
   return (
     <li>
       <button
         type="button"
-        onClick={() => navigate(`/plantillas/${template.id}`)}
+        onClick={() => navigate(`/plantillas/${template.id}${query}`)}
         className="group block w-full overflow-hidden rounded-xl border border-brand-gold-soft bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
       >
         <div className="aspect-[2/3] w-full overflow-hidden bg-brand-pink-soft">
@@ -23,7 +32,10 @@ function TemplateCard({ template }: { template: TemplateDef }) {
         </div>
         <div className="px-3 py-2.5">
           <p className="truncate text-sm font-medium">{template.name}</p>
-          <p className="text-xs text-brand-ink/50">4×6&quot; · 300 DPI</p>
+          <p className="text-xs text-brand-ink/50">
+            4×6&quot; · 300 DPI
+            {template.tint ? ' · toma el color del vestido' : ''}
+          </p>
         </div>
       </button>
     </li>
@@ -47,6 +59,7 @@ export function GalleryPage() {
   const [dress, setDress] = useState<Rgb | null>(null)
   const [dressError, setDressError] = useState(false)
   const suggested = dress ? rankByDress(templates, dress).slice(0, 4) : []
+  const dressHex = dress ? rgbToHex(dress.r, dress.g, dress.b) : undefined
 
   async function onDressPhoto(file: File | undefined) {
     if (!file) return
@@ -68,34 +81,49 @@ export function GalleryPage() {
         {plural(groups.length)}.
       </p>
 
-      <div className="mb-8 flex flex-wrap items-center gap-3 rounded-xl border border-brand-gold-soft bg-white p-3 text-sm">
-        <label className="font-medium" htmlFor="dress-photo">
-          ¿De qué color es el vestido?
-        </label>
-        <input
-          id="dress-photo"
-          type="file"
-          accept="image/*"
-          onChange={(e) => void onDressPhoto(e.target.files?.[0])}
-          className="text-xs"
-        />
-        <span className="text-xs text-brand-ink/50">
-          Sube una foto y te sugerimos diseños. La foto no sale de tu equipo.
-        </span>
-        {dress && (
-          <span
-            className="h-6 w-6 rounded-full border border-brand-gold-soft"
-            style={{
-              backgroundColor: `rgb(${dress.r | 0},${dress.g | 0},${dress.b | 0})`,
-            }}
-            title="Color detectado"
-          />
-        )}
-        {dressError && (
-          <span className="text-xs text-red-600">
-            No se pudo leer esa foto.
-          </span>
-        )}
+      <div className="mb-8 flex flex-col gap-3 rounded-xl border border-brand-gold-soft bg-white p-4 text-sm sm:flex-row sm:items-center">
+        <div className="flex-1">
+          <p className="font-medium">¿De qué color es el vestido?</p>
+          <p className="text-xs text-brand-ink/50">
+            Sube una foto y te sugerimos diseños; los que dicen «toma el color
+            del vestido» se abren ya pintados de ese color. La foto no sale de
+            tu equipo.
+          </p>
+          {dressError && (
+            <p className="mt-1 text-xs text-red-600">
+              No se pudo leer esa foto. Prueba con otra.
+            </p>
+          )}
+        </div>
+        <div className="flex items-center gap-3">
+          {dress && (
+            <span
+              className="h-8 w-8 shrink-0 rounded-full border border-brand-gold-soft"
+              style={{
+                backgroundColor: `rgb(${dress.r | 0},${dress.g | 0},${dress.b | 0})`,
+              }}
+              title="Color detectado"
+              aria-label="Color detectado"
+              role="img"
+            />
+          )}
+          <label
+            htmlFor="dress-photo"
+            className="inline-flex flex-1 cursor-pointer items-center justify-center rounded-lg border border-brand-gold bg-brand-pink-soft/50 px-4 py-2.5 font-medium text-brand-ink transition hover:bg-brand-pink-soft focus-within:ring-2 focus-within:ring-brand-gold sm:flex-none"
+          >
+            {dress ? 'Cambiar foto del vestido' : 'Subir foto del vestido'}
+            <input
+              id="dress-photo"
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                void onDressPhoto(e.target.files?.[0])
+                e.target.value = ''
+              }}
+              className="sr-only"
+            />
+          </label>
+        </div>
       </div>
 
       {suggested.length > 0 && (
@@ -105,7 +133,11 @@ export function GalleryPage() {
           </h3>
           <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
             {suggested.map((template) => (
-              <TemplateCard key={template.id} template={template} />
+              <TemplateCard
+                key={template.id}
+                template={template}
+                dress={dressHex}
+              />
             ))}
           </ul>
         </section>
@@ -123,7 +155,11 @@ export function GalleryPage() {
           </div>
           <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
             {featured.map((template) => (
-              <TemplateCard key={template.id} template={template} />
+              <TemplateCard
+                key={template.id}
+                template={template}
+                dress={dressHex}
+              />
             ))}
           </ul>
         </section>
@@ -142,7 +178,11 @@ export function GalleryPage() {
             </div>
             <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
               {group.items.map((template) => (
-                <TemplateCard key={template.id} template={template} />
+                <TemplateCard
+                  key={template.id}
+                  template={template}
+                  dress={dressHex}
+                />
               ))}
             </ul>
           </section>
